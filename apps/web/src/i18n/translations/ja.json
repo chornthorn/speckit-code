@@ -13061,9 +13061,15 @@
   "3e42814d5a07cf27": "リンク",
   "2fa87a620c5db1e0": "プルリクエストをリンク",
   "d623762e04508b76": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " が ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " へのマージを希望しています"
   ],
   "0c29d9cc83d6b7a4": "メンテナーのアクセス設定を保存できませんでした",
@@ -14524,7 +14530,14 @@
   "90084d8fffa782d8": "あなたがリンク",
   "d7ed527e069220cf": "このスレッドから作成",
   "8f6d43742110dd63": "エージェントがリンク",
-  "a3d03da7c8b9912e": [{ "i": 1, "v": "v" }, " ", "にリンク"],
+  "a3d03da7c8b9912e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "にリンク"
+  ],
   "3b86a20ad2f01d95": "スタックで検出",
   "edd5611a96a67013": "除外済み",
   "3d6039f3e56f6448": "ホストの状態を待っています",
@@ -14556,8 +14569,24 @@
   "4b45e056cfaefaf6": "スレッドから除外",
   "5f029a6440de2840": "リンクされた項目を利用できません",
   "f4c3f09d10b451b3": "スレッドの環境を利用できません。",
-  "d2645d42c8609ac7": [["count", "plural", { "other": [["count"], " 件リンク済み"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], " 件オープン"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件リンク済み"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件オープン"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "監視中: チェックの完了、コメントの追加、ブランチの競合が発生するとエージェントが起動します",
   "15a560968264b0ed": "開く",
   "a4e0e1e0bad3dcd8": "リンクされたプルリクエストはありません",
@@ -15211,7 +15240,15 @@
   "e05df18a60c4310e": "共有ポリシー",
   "1a242d5421628927": "購読した間隔が経過した後に、バックグラウンド作業を実行してよいかを制御します。",
   "77fdf9a4e5c0285d": "リモートブランチの状態をバックグラウンドで更新します。",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "秒" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "秒"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "プロバイダーの状態確認の間隔",
   "bae66b38e31db722": "プロバイダーの利用可否、バージョン、認証状態を更新します。モデルカタログの更新はプロバイダーの更新確認に従います。",
   "4105164e21ea3baf": "ホストの電源モニター",
@@ -21161,6 +21198,84 @@
     ["version"],
     " をインストールしてください。"
   ],
+  "6142ae85408cd155": "Constitution",
+  "3ce4f1e715c1dec0": "Project principles, quality rules, and architectural guardrails",
+  "3b363a3926205a75": "Specify",
+  "86a8c373144dbc27": "Define user behavior, requirements, and acceptance criteria",
+  "f1e1dc74eb233c16": "Plan",
+  "e15dfd679d2a03a1": "Design technical architecture, stack choices, and data models",
+  "6361a3a9ce73849c": "Break the plan into an ordered, dependency-aware checklist",
+  "d78c25db3cb329d1": "Implement",
+  "5df82b1f4b7c0788": "Execute tasks against the specification and plan",
+  "c4d5f79414a339d1": "Converge",
+  "a058c0b95538b56e": "Verify alignment between the built code and the specification",
+  "28e0e3d419861582": "Clarify",
+  "fbeb9b4678f857fe": "Analyze",
+  "db49881381b6b23f": "Checklist",
+  "8b7dd275c493db8c": "Assess bug",
+  "219bd40bba820db7": "Assess idea",
+  "884eed25144a446a": "Refresh Spec Kit workspace",
+  "d253c334a4c485bf": "In progress",
+  "4b494d3100b98f58": "Open a project thread to use the Spec Kit pipeline.",
+  "d4a28173959e8343": "Spec Kit Pipeline",
+  "b12fcfa452dd8d81": "Initialized",
+  "9b426c39c93edcfc": "Not initialized",
+  "09d341e20eb400fc": "Initialize Spec Kit in this repository",
+  "dd896ca66921db7b": [
+    "No ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": ".specify/"
+    },
+    " folder was detected yet. Initialize Spec Kit to create project templates and enable structured Spec-Driven Development."
+  ],
+  "c6b96a80f3403dfd": "Ask agent to initialize",
+  "3e89ab5f96e69204": "Active spec",
+  "82684d678759f11c": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "/",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " stages"
+  ],
+  "a5d0faddd1d5a36f": [
+    "No feature folders under ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "specs/"
+    },
+    " yet. Run",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "/speckit-specify"
+    },
+    " to create your first specification."
+  ],
+  "3c1e4cca13c9884d": "SDD Pipeline",
+  "78912ae59f41efad": "Task checklist progress",
+  "6a080e52a64e34bd": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "/",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " tasks"
+  ],
+  "f6725a89e6496b8d": "Open file",
+  "4aea1435d9ff0bd9": "Quality gates & extensions",
   "9e415f0ae5ad30e1": "プロバイダーの更新が中断されました",
   "aed147971ae54e39": "コピーできませんでした",
   "6f1987ad33d55517": [["label"], " の彩度と明度"],
@@ -22367,10 +22482,14 @@
   "d5955ff43dc976f4": "スレッドのポップアウトウィンドウ",
   "0419a86dcbff1088": "beta ポップアウト 分離 フローティング 独立 スレッド ウィンドウ",
   "1157f537c401b4c1": "サブエージェントを表示",
+  "eb910f90a4e5996e": "Open Spec Kit pipeline",
   "812a2837be6f89a7": "このスレッドにはまだサブエージェントがありません。",
+  "5a2461bbb23560a5": "Spec Kit is only available when a project is open.",
   "af78759c2937cec5": "このスレッドにはまだサブエージェントがありません。",
   "9a471246c0b75e69": "サブエージェント",
   "87c43dba480dd8e0": "このスレッドで実行中のサブエージェントを確認して開きます。",
+  "231f7ea2684a3259": "Spec Kit",
+  "d3091273ecbf848b": "Track Spec-Driven Development stages and artifacts.",
   "37369a29116b293b": "サブエージェント一覧に戻る",
   "8d085c9ed0273724": "ワークフロー全体を停止",
   "e7f34f4a3a1ad8ad": "サブエージェントを停止",
@@ -22556,10 +22675,22 @@
   "99787fcc8906b220": "絵文字",
   "9f218771174cc38d": "モノグラム",
   "d181b3bad4079daa": [
-    ["count", "plural", { "other": [["count"], " 件の T3 フィードバックを作成しました"] }]
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件の T3 フィードバックを作成しました"]
+      }
+    ]
   ],
   "e7c9da1231bedb7a": [
-    ["count", "plural", { "other": [["count"], " 件の T3 フィードバックの作成を試みました"] }]
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件の T3 フィードバックの作成を試みました"]
+      }
+    ]
   ],
   "99d5c1ebf7b55fa5": [
     [
@@ -22576,10 +22707,22 @@
     ]
   ],
   "7691b8f075264bbf": [
-    ["count", "plural", { "other": ["T3 ツールを ", ["count"], " 回検索しました"] }]
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 ツールを ", ["count"], " 回検索しました"]
+      }
+    ]
   ],
   "8da6d26f2524bdc3": [
-    ["count", "plural", { "other": ["T3 ツールの検索を ", ["count"], " 回試みました"] }]
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 ツールの検索を ", ["count"], " 回試みました"]
+      }
+    ]
   ],
   "0bbbf11cb77ddc50": [
     [
@@ -22654,8 +22797,22 @@
   "a0a40e4f3b7652dd": [["label"], "の項目"],
   "6bfbb7478e35f0f6": "辞書",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" (", { "i": 3, "v": "v" }, " 経由)"] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " (",
+        {
+          "i": 3,
+          "v": "v"
+        },
+        " 経由)"
+      ]
+    }
   ],
   "1d39176684bf17b3": "スキルの指示を挿入できませんでした。読み取り可能な完全なローカルスキルファイルを選択してください。",
   "c626556267b04869": "音声入力は送信されませんでした。元の下書きのキーを安全に保存するか削除してから、もう一度送信してください。",
@@ -22678,11 +22835,21 @@
     " オーナーの設定に従います。"
   ],
   "a21254b9f28477f8": [["repository"], " の ", ["label"], " アカウント"],
-  "ee6b90e6f14ca6b5": ["デフォルト（", { "t": "RedactedLogin", "i": 1 }, "）"],
+  "ee6b90e6f14ca6b5": [
+    "デフォルト（",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    "）"
+  ],
   "affaa9baf4210546": "デフォルト",
   "9074ac3bf0bf490a": [
     "このログインはサインインしていないため、",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " はデフォルトのアカウントを使用します。"
   ],
   "4e1b110c75783939": "上書きを解除",

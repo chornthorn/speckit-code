@@ -8403,7 +8403,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitud de cambios", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "solicitud de cambios",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8412,7 +8416,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitudes de cambios", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "solicitudes de cambios",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -13630,7 +13638,17 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quiere fusionar en ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " quiere fusionar en ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "No se pudo guardar el acceso de los mantenedores",
   "0132728080519974": [
     "No se pudo copiar el enlace de la ",
@@ -15287,7 +15305,14 @@
   "90084d8fffa782d8": "Vinculada por ti",
   "d7ed527e069220cf": "Creada desde este hilo",
   "8f6d43742110dd63": "Vinculada por el agente",
-  "a3d03da7c8b9912e": ["vinculada", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "vinculada",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Encontrada en la pila",
   "edd5611a96a67013": "Descartada",
   "3d6039f3e56f6448": "Esperando el estado del host",
@@ -15320,10 +15345,24 @@
   "5f029a6440de2840": "Elementos vinculados no disponibles",
   "f4c3f09d10b451b3": "El entorno del hilo no está disponible.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " vinculada"], "other": [["count"], " vinculadas"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " vinculada"],
+        "other": [["count"], " vinculadas"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " abierta"], "other": [["count"], " abiertas"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " abierta"],
+        "other": [["count"], " abiertas"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Siguiendo: el agente se activa cuando terminan las comprobaciones, alguien comenta o la rama tiene conflictos",
   "15a560968264b0ed": "Abrir",
@@ -16016,7 +16055,16 @@
   "e05df18a60c4310e": "Política compartida",
   "1a242d5421628927": "Controla si el trabajo en segundo plano puede ejecutarse cuando vence un intervalo suscrito.",
   "77fdf9a4e5c0285d": "Actualiza en segundo plano el estado de las ramas remotas.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de estado de los proveedores",
   "bae66b38e31db722": "Actualiza la disponibilidad, las versiones y el estado de autenticación de los proveedores. Las actualizaciones del catálogo de modelos siguen a las comprobaciones de actualización de proveedores.",
   "4105164e21ea3baf": "Monitor de energía del host",
@@ -22092,6 +22140,84 @@
     ["version"],
     " desde el botón de actualizar."
   ],
+  "6142ae85408cd155": "Constitution",
+  "3ce4f1e715c1dec0": "Project principles, quality rules, and architectural guardrails",
+  "3b363a3926205a75": "Specify",
+  "86a8c373144dbc27": "Define user behavior, requirements, and acceptance criteria",
+  "f1e1dc74eb233c16": "Plan",
+  "e15dfd679d2a03a1": "Design technical architecture, stack choices, and data models",
+  "6361a3a9ce73849c": "Break the plan into an ordered, dependency-aware checklist",
+  "d78c25db3cb329d1": "Implement",
+  "5df82b1f4b7c0788": "Execute tasks against the specification and plan",
+  "c4d5f79414a339d1": "Converge",
+  "a058c0b95538b56e": "Verify alignment between the built code and the specification",
+  "28e0e3d419861582": "Clarify",
+  "fbeb9b4678f857fe": "Analyze",
+  "db49881381b6b23f": "Checklist",
+  "8b7dd275c493db8c": "Assess bug",
+  "219bd40bba820db7": "Assess idea",
+  "884eed25144a446a": "Refresh Spec Kit workspace",
+  "d253c334a4c485bf": "In progress",
+  "4b494d3100b98f58": "Open a project thread to use the Spec Kit pipeline.",
+  "d4a28173959e8343": "Spec Kit Pipeline",
+  "b12fcfa452dd8d81": "Initialized",
+  "9b426c39c93edcfc": "Not initialized",
+  "09d341e20eb400fc": "Initialize Spec Kit in this repository",
+  "dd896ca66921db7b": [
+    "No ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": ".specify/"
+    },
+    " folder was detected yet. Initialize Spec Kit to create project templates and enable structured Spec-Driven Development."
+  ],
+  "c6b96a80f3403dfd": "Ask agent to initialize",
+  "3e89ab5f96e69204": "Active spec",
+  "82684d678759f11c": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "/",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " stages"
+  ],
+  "a5d0faddd1d5a36f": [
+    "No feature folders under ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "specs/"
+    },
+    " yet. Run",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "/speckit-specify"
+    },
+    " to create your first specification."
+  ],
+  "3c1e4cca13c9884d": "SDD Pipeline",
+  "78912ae59f41efad": "Task checklist progress",
+  "6a080e52a64e34bd": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "/",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " tasks"
+  ],
+  "f6725a89e6496b8d": "Open file",
+  "4aea1435d9ff0bd9": "Quality gates & extensions",
   "9e415f0ae5ad30e1": "Actualización del proveedor interrumpida",
   "aed147971ae54e39": "No se pudo copiar",
   "6f1987ad33d55517": ["Saturación y brillo de ", ["label"]],
@@ -23394,10 +23520,14 @@
   "d5955ff43dc976f4": "Ventanas emergentes de hilos",
   "0419a86dcbff1088": "beta popout emergente separar flotante independiente hilo ventana",
   "1157f537c401b4c1": "Mostrar subagentes",
+  "eb910f90a4e5996e": "Open Spec Kit pipeline",
   "812a2837be6f89a7": "Este hilo aún no tiene subagentes.",
+  "5a2461bbb23560a5": "Spec Kit is only available when a project is open.",
   "af78759c2937cec5": "Aún no hay subagentes en este hilo.",
   "9a471246c0b75e69": "Subagentes",
   "87c43dba480dd8e0": "Sigue y abre los subagentes en ejecución de este hilo.",
+  "231f7ea2684a3259": "Spec Kit",
+  "d3091273ecbf848b": "Track Spec-Driven Development stages and artifacts.",
   "37369a29116b293b": "Volver a subagentes",
   "8d085c9ed0273724": "Detener todo el flujo de trabajo",
   "e7f34f4a3a1ad8ad": "Detener subagente",
@@ -23728,8 +23858,21 @@
   "a0a40e4f3b7652dd": ["Entradas del ", ["label"]],
   "6bfbb7478e35f0f6": "diccionario",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" a través de ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " a través de ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "No se pudieron insertar las instrucciones de la habilidad. Elige un archivo de habilidad local completo y legible.",
   "c626556267b04869": "No se envió el dictado. Guarda de forma segura o elimina las claves del borrador original y vuelve a enviarlo.",
@@ -23753,11 +23896,21 @@
     " en la configuración de Control de versiones."
   ],
   "a21254b9f28477f8": ["Cuenta de ", ["label"], " para ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Predeterminada (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Predeterminada (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Predeterminada",
   "9074ac3bf0bf490a": [
     "Este inicio de sesión ya no está activo, así que ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " usa la cuenta predeterminada."
   ],
   "4e1b110c75783939": "Quitar anulación",

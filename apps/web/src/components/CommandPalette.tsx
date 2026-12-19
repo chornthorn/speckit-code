@@ -65,6 +65,7 @@ import {
   AppWindowIcon,
   ArrowLeftIcon,
   BotIcon,
+  CompassIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
   CheckIcon,
@@ -1864,6 +1865,24 @@ function OpenCommandPaletteDialog(props: {
       icon: <BotIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         useRightPanelStore.getState().open(threadRef, "subagents");
+      },
+    });
+    actionItems.push({
+      kind: "action",
+      value: "action:open-thread-speckit",
+      searchTerms: [
+        "speckit",
+        "spec kit",
+        "sdd",
+        "pipeline",
+        "specification",
+        "constitution",
+        "panel",
+      ],
+      title: gt`Open Spec Kit pipeline`,
+      icon: <CompassIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        useRightPanelStore.getState().open(threadRef, "speckit");
       },
     });
   }

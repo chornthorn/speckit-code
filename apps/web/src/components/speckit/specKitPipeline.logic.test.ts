@@ -1,0 +1,112 @@
+import { describe, expect, it } from "vite-plus/test";
+import {
+  buildSpecKitPipelineSnapshot,
+  buildSpecKitStagePrompt,
+  extractSpecKitFeatures,
+  parseSpecKitTasks,
+} from "./specKitPipeline.logic";
+
+describe("specKitPipeline.logic", () => {
+  it("sorts numbered feature directories newest first", () => {
+    const features = extractSpecKitFeatures([
+      { path: "specs/001-initial-auth", kind: "directory" },
+      { path: "specs/010-billing", kind: "directory" },
+      { path: "specs/002-search", kind: "directory" },
+      { path: "specs/README.md", kind: "file" },
+    ]);
+
+    expect(features.map((feature) => feature.name)).toEqual([
+      "010-billing",
+      "002-search",
+      "001-initial-auth",
+    ]);
+  });
+
+  it("parses markdown task checkboxes and counts progress", () => {
+    const summary = parseSpecKitTasks(`
+# Tasks
+- [x] Create schema
+- [X] Wire server endpoint
+- [ ] Build visual stepper
+* [ ] Add tests
+`);
+
+    expect(summary.total).toBe(4);
+    expect(summary.completed).toBe(2);
+    expect(summary.items[0]).toEqual({
+      lineNumber: 3,
+      text: "Create schema",
+      checked: true,
+    });
+    expect(summary.items[2]).toEqual({
+      lineNumber: 5,
+      text: "Build visual stepper",
+      checked: false,
+    });
+  });
+
+  it("computes stage statuses through implementation and convergence", () => {
+    const snapshot = buildSpecKitPipelineSnapshot({
+      rootEntries: [
+        { path: ".specify", kind: "directory" },
+        { path: "specs", kind: "directory" },
+      ],
+      specifyEntries: [
+        { path: ".specify/memory", kind: "directory" },
+        { path: ".specify/bugs", kind: "directory" },
+      ],
+      memoryEntries: [{ path: ".specify/memory/constitution.md", kind: "file" }],
+      specsEntries: [{ path: "specs/001-photo-organizer", kind: "directory" }],
+      activeFeaturePath: "specs/001-photo-organizer",
+      activeFeatureEntries: [
+        { path: "specs/001-photo-organizer/spec.md", kind: "file" },
+        { path: "specs/001-photo-organizer/plan.md", kind: "file" },
+        { path: "specs/001-photo-organizer/tasks.md", kind: "file" },
+      ],
+      tasksMarkdown: "- [x] Step 1\n- [ ] Step 2",
+    });
+
+    expect(snapshot.initialized).toBe(true);
+    expect(snapshot.hasBugsDir).toBe(true);
+    expect(snapshot.hasAssessmentsDir).toBe(false);
+    expect(snapshot.stages.map((stage) => [stage.definition.id, stage.status])).toEqual([
+      ["constitution", "done"],
+      ["specify", "done"],
+      ["plan", "done"],
+      ["tasks", "done"],
+      ["implement", "in_progress"],
+      ["converge", "pending"],
+    ]);
+  });
+
+  it("marks converge as next once all tasks are checked", () => {
+    const snapshot = buildSpecKitPipelineSnapshot({
+      rootEntries: [{ path: ".specify", kind: "directory" }],
+      specifyEntries: [{ path: ".specify/memory", kind: "directory" }],
+      memoryEntries: [{ path: ".specify/memory/constitution.md", kind: "file" }],
+      specsEntries: [{ path: "specs/001-demo", kind: "directory" }],
+      activeFeaturePath: null,
+      activeFeatureEntries: [
+        { path: "specs/001-demo/spec.md", kind: "file" },
+        { path: "specs/001-demo/plan.md", kind: "file" },
+        { path: "specs/001-demo/tasks.md", kind: "file" },
+      ],
+      tasksMarkdown: "- [x] All done",
+    });
+
+    expect(snapshot.stages.find((stage) => stage.definition.id === "implement")?.status).toBe(
+      "done",
+    );
+    expect(snapshot.stages.find((stage) => stage.definition.id === "converge")?.status).toBe(
+      "next",
+    );
+  });
+
+  it("builds slash command prompts scoped to the active feature when appropriate", () => {
+    const feature = { name: "001-demo", path: "specs/001-demo" };
+    expect(buildSpecKitStagePrompt("constitution", feature)).toBe("/speckit-constitution ");
+    expect(buildSpecKitStagePrompt("specify", feature)).toBe("/speckit-specify ");
+    expect(buildSpecKitStagePrompt("plan", feature)).toBe("/speckit-plan specs/001-demo");
+    expect(buildSpecKitStagePrompt("converge", feature)).toBe("/speckit-converge specs/001-demo");
+  });
+});

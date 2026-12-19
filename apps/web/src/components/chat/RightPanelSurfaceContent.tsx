@@ -47,6 +47,7 @@ const DevicePanel = lazy(() =>
   import("../device/DevicePanel").then((module) => ({ default: module.DevicePanel })),
 );
 const FilePreviewPanel = lazy(() => import("../files/FilePreviewPanel"));
+const SpecKitPipelinePanel = lazy(() => import("../speckit/SpecKitPipelinePanel"));
 const PullRequestDetailPanel = lazy(() => trackRequiredChunkLoad(loadPullRequestDetailPanel));
 const IssueDetailPanel = lazy(() => trackRequiredChunkLoad(loadIssueDetailPanel));
 const ThreadPullRequestsPanel = lazy(() => trackRequiredChunkLoad(loadThreadPullRequestsPanel));
@@ -266,6 +267,20 @@ export function RightPanelSurfaceContent(props: {
       );
     case "subagents":
       return <ThreadSubagentsPanel key={scopedThreadKey(threadRef)} threadRef={threadRef} />;
+    case "speckit":
+      return (
+        <Suspense fallback={null}>
+          <SpecKitPipelinePanel
+            key={scopedThreadKey(threadRef)}
+            environmentId={props.environmentId}
+            projectName={props.files.projectName}
+            workspaceRoot={props.files.workspaceRoot}
+            workspaceRevision={props.workspaceRevision}
+            composerDraftTarget={props.composerDraftTarget}
+            onOpenFile={props.files.onOpenFile}
+          />
+        </Suspense>
+      );
     case "thread":
       // Not lazy: revealing a suspended tiptap editor tears down its view and crashes the composer.
       return (

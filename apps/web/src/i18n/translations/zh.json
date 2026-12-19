@@ -7670,7 +7670,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ]
       }
@@ -12622,7 +12626,17 @@
   "ec4bf0bce12d6b9c": "正在关联…",
   "3e42814d5a07cf27": "关联",
   "2fa87a620c5db1e0": "关联 PR",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " 想要合并到 ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " 想要合并到 ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "无法保存维护者权限",
   "0132728080519974": [
     "复制 ",
@@ -14177,7 +14191,14 @@
   "90084d8fffa782d8": "由你关联",
   "d7ed527e069220cf": "从本会话创建",
   "8f6d43742110dd63": "由智能体关联",
-  "a3d03da7c8b9912e": ["关联于", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "关联于",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "在堆叠中发现",
   "edd5611a96a67013": "已忽略",
   "3d6039f3e56f6448": "等待托管平台状态",
@@ -14203,8 +14224,24 @@
   "4b45e056cfaefaf6": "从会话中忽略",
   "5f029a6440de2840": "已关联项不可用",
   "f4c3f09d10b451b3": "此会话的环境不可用。",
-  "d2645d42c8609ac7": [["count", "plural", { "other": ["已关联 ", ["count"], " 个"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], " 个开放"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已关联 ", ["count"], " 个"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个开放"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "关注中：检查完成、有人评论或分支出现冲突时，智能体会被唤醒",
   "15a560968264b0ed": "打开",
   "a4e0e1e0bad3dcd8": "没有已关联的 PR",
@@ -14848,7 +14885,15 @@
   "e05df18a60c4310e": "共享策略",
   "1a242d5421628927": "控制后台任务达到设定间隔后是否允许运行。",
   "77fdf9a4e5c0285d": "在后台刷新远程分支状态。",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "秒" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "秒"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "提供方状态检查间隔",
   "bae66b38e31db722": "刷新提供方的可用状态、版本和认证状态。模型目录是否更新取决于“提供方更新检查”设置。",
   "4105164e21ea3baf": "主机电源监测",
@@ -20626,6 +20671,84 @@
     ["version"],
     "。"
   ],
+  "6142ae85408cd155": "Constitution",
+  "3ce4f1e715c1dec0": "Project principles, quality rules, and architectural guardrails",
+  "3b363a3926205a75": "Specify",
+  "86a8c373144dbc27": "Define user behavior, requirements, and acceptance criteria",
+  "f1e1dc74eb233c16": "Plan",
+  "e15dfd679d2a03a1": "Design technical architecture, stack choices, and data models",
+  "6361a3a9ce73849c": "Break the plan into an ordered, dependency-aware checklist",
+  "d78c25db3cb329d1": "Implement",
+  "5df82b1f4b7c0788": "Execute tasks against the specification and plan",
+  "c4d5f79414a339d1": "Converge",
+  "a058c0b95538b56e": "Verify alignment between the built code and the specification",
+  "28e0e3d419861582": "Clarify",
+  "fbeb9b4678f857fe": "Analyze",
+  "db49881381b6b23f": "Checklist",
+  "8b7dd275c493db8c": "Assess bug",
+  "219bd40bba820db7": "Assess idea",
+  "884eed25144a446a": "Refresh Spec Kit workspace",
+  "d253c334a4c485bf": "In progress",
+  "4b494d3100b98f58": "Open a project thread to use the Spec Kit pipeline.",
+  "d4a28173959e8343": "Spec Kit Pipeline",
+  "b12fcfa452dd8d81": "Initialized",
+  "9b426c39c93edcfc": "Not initialized",
+  "09d341e20eb400fc": "Initialize Spec Kit in this repository",
+  "dd896ca66921db7b": [
+    "No ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": ".specify/"
+    },
+    " folder was detected yet. Initialize Spec Kit to create project templates and enable structured Spec-Driven Development."
+  ],
+  "c6b96a80f3403dfd": "Ask agent to initialize",
+  "3e89ab5f96e69204": "Active spec",
+  "82684d678759f11c": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "/",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " stages"
+  ],
+  "a5d0faddd1d5a36f": [
+    "No feature folders under ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "specs/"
+    },
+    " yet. Run",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "/speckit-specify"
+    },
+    " to create your first specification."
+  ],
+  "3c1e4cca13c9884d": "SDD Pipeline",
+  "78912ae59f41efad": "Task checklist progress",
+  "6a080e52a64e34bd": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "/",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " tasks"
+  ],
+  "f6725a89e6496b8d": "Open file",
+  "4aea1435d9ff0bd9": "Quality gates & extensions",
   "9e415f0ae5ad30e1": "提供方更新已中断",
   "aed147971ae54e39": "复制失败",
   "6f1987ad33d55517": [["label"], " 饱和度与亮度"],
@@ -21810,10 +21933,14 @@
   "d5955ff43dc976f4": "独立会话窗口",
   "0419a86dcbff1088": "beta 弹出 独立 浮动 窗口 会话",
   "1157f537c401b4c1": "显示子智能体",
+  "eb910f90a4e5996e": "Open Spec Kit pipeline",
   "812a2837be6f89a7": "此会话还没有子智能体。",
+  "5a2461bbb23560a5": "Spec Kit is only available when a project is open.",
   "af78759c2937cec5": "此会话中还没有子智能体。",
   "9a471246c0b75e69": "子智能体",
   "87c43dba480dd8e0": "查看并打开此会话正在运行的子智能体。",
+  "231f7ea2684a3259": "Spec Kit",
+  "d3091273ecbf848b": "Track Spec-Driven Development stages and artifacts.",
   "37369a29116b293b": "返回子智能体列表",
   "8d085c9ed0273724": "停止整个工作流",
   "e7f34f4a3a1ad8ad": "停止子智能体",
@@ -22001,8 +22128,24 @@
   "f98a3eced4876b0c": "娱乐与生活",
   "99787fcc8906b220": "表情",
   "9f218771174cc38d": "字母图标",
-  "d181b3bad4079daa": [["count", "plural", { "other": ["已撰写 ", ["count"], " 份 T3 反馈"] }]],
-  "e7c9da1231bedb7a": [["count", "plural", { "other": ["尝试撰写 ", ["count"], " 份 T3 反馈"] }]],
+  "d181b3bad4079daa": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已撰写 ", ["count"], " 份 T3 反馈"]
+      }
+    ]
+  ],
+  "e7c9da1231bedb7a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试撰写 ", ["count"], " 份 T3 反馈"]
+      }
+    ]
+  ],
   "99d5c1ebf7b55fa5": [
     [
       "status",
@@ -22017,8 +22160,24 @@
       }
     ]
   ],
-  "7691b8f075264bbf": [["count", "plural", { "other": ["已搜索 T3 工具 ", ["count"], " 次"] }]],
-  "8da6d26f2524bdc3": [["count", "plural", { "other": ["尝试搜索 T3 工具 ", ["count"], " 次"] }]],
+  "7691b8f075264bbf": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已搜索 T3 工具 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "8da6d26f2524bdc3": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试搜索 T3 工具 ", ["count"], " 次"]
+      }
+    ]
+  ],
   "0bbbf11cb77ddc50": [
     [
       "status",
@@ -22092,8 +22251,22 @@
   "a0a40e4f3b7652dd": [["label"], "条目"],
   "6bfbb7478e35f0f6": "词典",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": ["（经由 ", { "i": 3, "v": "v" }, "）"] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        "（经由 ",
+        {
+          "i": 3,
+          "v": "v"
+        },
+        "）"
+      ]
+    }
   ],
   "1d39176684bf17b3": "无法插入技能说明。请选择完整且可读的本地技能文件。",
   "c626556267b04869": "听写内容未发送。请先安全保存或移除原草稿中的密钥，然后重新发送。",
@@ -22117,9 +22290,23 @@
     " 所有者的设置。"
   ],
   "a21254b9f28477f8": [["repository"], " 使用的 ", ["label"], " 账户"],
-  "ee6b90e6f14ca6b5": ["默认（", { "t": "RedactedLogin", "i": 1 }, "）"],
+  "ee6b90e6f14ca6b5": [
+    "默认（",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    "）"
+  ],
   "affaa9baf4210546": "默认",
-  "9074ac3bf0bf490a": ["此登录账户已不再登录，因此 ", { "i": 1, "v": "v" }, " 使用默认账户。"],
+  "9074ac3bf0bf490a": [
+    "此登录账户已不再登录，因此 ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " 使用默认账户。"
+  ],
   "4e1b110c75783939": "清除覆盖",
   "8c55d525001ecbb6": "仓库所有者",
   "4e15e440ba9dc3f5": "仓库",
