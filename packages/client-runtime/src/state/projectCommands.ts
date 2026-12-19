@@ -278,5 +278,14 @@ export function createProjectEnvironmentAtoms<R, E>(
             fileMetadata.refreshPath(environmentId, path, registry);
         }),
     }),
+    specKitRun: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:speckit:run",
+      tag: WS_METHODS.specKitRun,
+      scheduler: projectScheduler,
+      concurrency: {
+        mode: "serial",
+        key: ({ environmentId, input }) => `${environmentId}:${input.cwd}`,
+      },
+    }),
   };
 }

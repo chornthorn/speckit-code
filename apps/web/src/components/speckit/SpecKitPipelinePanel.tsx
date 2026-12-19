@@ -1,4 +1,15 @@
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import {
+  type EnvironmentId,
+  type ScopedThreadRef,
+  type SpecKitExtensionName,
+  type SpecKitIntegration,
+  type SpecKitRunInput,
+  type SpecKitStatusResult,
+} from "@t3tools/contracts";
+import * as Cause from "effect/Cause";
+import { AsyncResult, Atom } from "effect/reactivity";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import {
   ArrowRightCircle,
@@ -6,6 +17,7 @@ import {
   Circle,
   CircleDot,
   Compass,
+  Download,
   FileText,
   FolderGit2,
   Play,
@@ -21,8 +33,11 @@ import {
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { ScrollArea } from "~/components/ui/scroll-area";
+import { Spinner } from "~/components/ui/spinner";
 import { cn } from "~/lib/utils";
 import type { FileTabMode } from "~/rightPanelStore";
+import { projectEnvironment, specKitStatusQuery } from "~/state/projects";
+import { useAtomCommand } from "~/state/use-atom-command";
 import {
   buildSpecKitPipelineSnapshot,
   buildSpecKitStagePrompt,
@@ -32,6 +47,19 @@ import {
   type SpecKitStageState,
   type SpecKitStageStatus,
 } from "./specKitPipeline.logic";
+
+const EMPTY_SPECKIT_STATUS_ATOM = Atom.make(AsyncResult.initial<SpecKitStatusResult, never>(false));
+
+const SPECKIT_INTEGRATIONS: ReadonlyArray<SpecKitIntegration> = [
+  "claude",
+  "copilot",
+  "codex",
+  "cursor",
+  "gemini",
+  "opencode",
+  "grok",
+  "antigravity",
+];
 
 const STAGE_COPY: Record<
   SpecKitStageId,
@@ -116,6 +144,12 @@ function StageStatusBadge({ status }: { readonly status: SpecKitStageStatus }) {
   }
 }
 
+interface CliRunFeedback {
+  readonly ok: boolean;
+  readonly command: string;
+  readonly output: string;
+}
+
 export interface SpecKitPipelinePanelProps {
   readonly environmentId: EnvironmentId;
   readonly projectName: string | null;
@@ -132,9 +166,24 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
   const messages = useMessages();
   const [selectedFeaturePath, setSelectedFeaturePath] = useState<string | null>(null);
   const [selectedStageId, setSelectedStageId] = useState<SpecKitStageId | null>(null);
+  const [selectedIntegration, setSelectedIntegration] = useState<SpecKitIntegration>("claude");
+  const [runningAction, setRunningAction] = useState<string | null>(null);
+  const [cliFeedback, setCliFeedback] = useState<CliRunFeedback | null>(null);
 
   const cwd = workspaceRoot ?? "";
   const hasWorkspace = cwd.length > 0;
+
+  const statusAtom = hasWorkspace
+    ? specKitStatusQuery({ environmentId, input: { cwd } })
+    : EMPTY_SPECKIT_STATUS_ATOM;
+  const statusResult = useAtomValue(statusAtom);
+  const refreshStatus = useAtomRefresh(statusAtom);
+  const cliStatus = AsyncResult.getOrElse(statusResult, () => null);
+
+  const runSpecKitCli = useAtomCommand(projectEnvironment.specKitRun, {
+    reportFailure: false,
+  });
+  const canRunSpecKit = useAtomValue(projectEnvironment.specKitRun.permissionAtom(environmentId));
 
   const rootQuery = useProjectEntriesQuery(environmentId, cwd, undefined, workspaceRevision);
   const rootEntries = hasWorkspace ? (rootQuery.data?.entries ?? []) : [];
@@ -224,6 +273,7 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
   };
 
   const refreshAll = () => {
+    refreshStatus();
     rootQuery.refresh();
     if (hasSpecifyDir) specifyQuery.refresh();
     if (hasMemoryDir) memoryQuery.refresh();
@@ -231,6 +281,44 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
     if (activeFeaturePath) featureQuery.refresh();
     if (tasksPath) tasksFileQuery.refresh();
     if (previewArtifactPath) artifactFileQuery.refresh();
+  };
+
+  const executeCliAction = async (label: string, input: SpecKitRunInput) => {
+    if (!hasWorkspace || !canRunSpecKit || runningAction !== null) return;
+    setRunningAction(label);
+    setCliFeedback(null);
+    const result = await runSpecKitCli({ environmentId, input });
+    setRunningAction(null);
+    if (result._tag === "Success") {
+      const value = result.value;
+      const combined = [value.stdout.trim(), value.stderr.trim()].filter(Boolean).join("\n");
+      setCliFeedback({
+        ok: value.ok,
+        command: value.command,
+        output:
+          combined || (value.ok ? gt`Completed successfully.` : gt`Command exited with error.`),
+      });
+      refreshAll();
+    } else {
+      const message =
+        thrownErrorMessage(Cause.squash(result.cause), messages) ?? gt`Failed to run Specify CLI.`;
+      setCliFeedback({
+        ok: false,
+        command:
+          input.action === "init"
+            ? `specify init . --integration ${input.integration}`
+            : `specify extension add ${input.extension}`,
+        output: message,
+      });
+    }
+  };
+
+  const runExtensionInstall = (extension: SpecKitExtensionName) => {
+    void executeCliAction(`ext:${extension}`, {
+      cwd,
+      action: "extension-add",
+      extension,
+    });
   };
 
   if (!hasWorkspace) {
@@ -244,6 +332,7 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
     );
   }
 
+  const cliReady = cliStatus ? cliStatus.specifyAvailable || cliStatus.uvxAvailable : false;
   const completedStages = snapshot.stages.filter((stage) => stage.status === "done").length;
   const stageProgressPercent = Math.round((completedStages / snapshot.stages.length) * 100);
   const taskProgressPercent =
@@ -261,7 +350,7 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
         <div className="flex min-w-0 items-center gap-2">
           <Compass className="size-4 shrink-0 text-foreground" />
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className="truncate font-medium text-foreground text-xs">
                 <T>Spec Kit Pipeline</T>
               </span>
@@ -274,6 +363,21 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
                   <T>Not initialized</T>
                 </Badge>
               )}
+              {cliStatus ? (
+                cliStatus.specifyAvailable ? (
+                  <Badge size="sm" variant="secondary">
+                    {cliStatus.specifyVersion ?? "specify"}
+                  </Badge>
+                ) : cliStatus.uvxAvailable ? (
+                  <Badge size="sm" variant="secondary">
+                    <T>uvx ready</T>
+                  </Badge>
+                ) : (
+                  <Badge size="sm" variant="warning">
+                    <T>CLI missing</T>
+                  </Badge>
+                )
+              ) : null}
             </div>
             {projectName ? (
               <p className="truncate text-2xs text-muted-foreground">{projectName}</p>
@@ -294,6 +398,27 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
 
       <ScrollArea className="min-h-0 flex-1">
         <div className="flex flex-col gap-3 p-3">
+          {cliFeedback ? (
+            <div className="flex flex-col gap-2 rounded-2xl border border-border/75 bg-card p-3.5 shadow-xs">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <Badge size="sm" variant={cliFeedback.ok ? "success" : "error"}>
+                    {cliFeedback.ok ? <T>Success</T> : <T>Failed</T>}
+                  </Badge>
+                  <span className="truncate font-mono text-2xs text-muted-foreground">
+                    {cliFeedback.command}
+                  </span>
+                </div>
+                <Button size="xs" variant="ghost" onClick={() => setCliFeedback(null)}>
+                  <T>Dismiss</T>
+                </Button>
+              </div>
+              <pre className="max-h-32 overflow-auto whitespace-pre-wrap rounded-lg border border-border/75 bg-muted/40 p-2 font-mono text-2xs text-foreground">
+                {cliFeedback.output.slice(0, 1200)}
+              </pre>
+            </div>
+          ) : null}
+
           {!snapshot.initialized ? (
             <div className="flex flex-col gap-3 rounded-2xl border border-border/75 bg-card p-3.5 shadow-xs">
               <div className="flex flex-col gap-1">
@@ -302,25 +427,58 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
                 </span>
                 <p className="text-muted-foreground text-xs leading-relaxed">
                   <T>
-                    No <code>.specify/</code> folder was detected yet. Initialize Spec Kit to create
-                    project templates and enable structured Spec-Driven Development.
+                    No <code>.specify/</code> folder was detected yet. Pick an agent integration and
+                    initialize Spec Kit directly, or ask the agent to set it up.
                   </T>
                 </p>
               </div>
+              <div className="flex flex-wrap gap-1.5">
+                {SPECKIT_INTEGRATIONS.map((integration) => (
+                  <Button
+                    key={integration}
+                    size="xs"
+                    variant={selectedIntegration === integration ? "secondary" : "outline"}
+                    onClick={() => setSelectedIntegration(integration)}
+                  >
+                    <span className="font-mono">{integration}</span>
+                  </Button>
+                ))}
+              </div>
               <pre className="overflow-x-auto rounded-lg border border-border/75 bg-muted/40 px-2.5 py-2 font-mono text-2xs text-foreground">
-                {"uv tool install specify-cli\nspecify init . --integration claude"}
+                {`specify init . --integration ${selectedIntegration}`}
               </pre>
               <div className="flex flex-wrap items-center gap-2">
+                {canRunSpecKit ? (
+                  <Button
+                    size="xs"
+                    variant="default"
+                    disabled={runningAction !== null || !cliReady}
+                    onClick={() =>
+                      void executeCliAction("init", {
+                        cwd,
+                        action: "init",
+                        integration: selectedIntegration,
+                      })
+                    }
+                  >
+                    {runningAction === "init" ? (
+                      <Spinner className="size-3" />
+                    ) : (
+                      <Terminal className="size-3" />
+                    )}
+                    <T>Run specify init</T>
+                  </Button>
+                ) : null}
                 <Button
                   size="xs"
-                  variant="default"
+                  variant="outline"
                   onClick={() =>
                     insertCommand(
-                      "Initialize GitHub Spec Kit in this repository using `specify init .` and then create a project constitution.",
+                      `Initialize GitHub Spec Kit in this repository using \`specify init . --integration ${selectedIntegration}\` and then create a project constitution.`,
                     )
                   }
                 >
-                  <Terminal className="size-3" />
+                  <Play className="size-3" />
                   <T>Ask agent to initialize</T>
                 </Button>
               </div>
@@ -538,7 +696,7 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-2 rounded-2xl border border-border/75 bg-card p-3.5 shadow-xs">
+          <div className="flex flex-col gap-2.5 rounded-2xl border border-border/75 bg-card p-3.5 shadow-xs">
             <span className="font-medium text-2xs text-muted-foreground uppercase tracking-wider">
               <T>Quality gates & extensions</T>
             </span>
@@ -557,6 +715,42 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
                 );
               })}
             </div>
+            {snapshot.initialized &&
+            canRunSpecKit &&
+            (!snapshot.hasBugsDir || !snapshot.hasAssessmentsDir) ? (
+              <div className="flex flex-wrap items-center gap-1.5 border-t border-border/60 pt-2">
+                {!snapshot.hasBugsDir ? (
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    disabled={runningAction !== null || !cliReady}
+                    onClick={() => runExtensionInstall("bug")}
+                  >
+                    {runningAction === "ext:bug" ? (
+                      <Spinner className="size-3" />
+                    ) : (
+                      <Download className="size-3" />
+                    )}
+                    <T>Install bug extension</T>
+                  </Button>
+                ) : null}
+                {!snapshot.hasAssessmentsDir ? (
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    disabled={runningAction !== null || !cliReady}
+                    onClick={() => runExtensionInstall("assess")}
+                  >
+                    {runningAction === "ext:assess" ? (
+                      <Spinner className="size-3" />
+                    ) : (
+                      <Download className="size-3" />
+                    )}
+                    <T>Install assess extension</T>
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         </div>
       </ScrollArea>

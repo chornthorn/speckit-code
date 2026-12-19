@@ -71,6 +71,12 @@ export const projectContentSearch = createEnvironmentRpcQueryAtomFamily(connecti
   staleTimeMs: 5_000,
   idleTtlMs: 60_000,
 });
+export const specKitStatusQuery = createEnvironmentRpcQueryAtomFamily(connectionAtomRuntime, {
+  label: "environment-data:speckit:status",
+  tag: WS_METHODS.specKitStatus,
+  staleTimeMs: 15_000,
+  idleTtlMs: 60_000,
+});
 
 export const defaultProjectFallbackReadyAtom = Atom.family((projectKey: string | null) =>
   Atom.make((get) => {
