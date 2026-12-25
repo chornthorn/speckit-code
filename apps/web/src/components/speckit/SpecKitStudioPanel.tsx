@@ -911,60 +911,64 @@ export default function SpecKitStudioPanel(props: SpecKitStudioPanelProps) {
         {/* Center Native T3 Code Tabbed Workspace */}
         <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
           {/* Tab Strip */}
-          <div className="flex min-h-9.5 items-center justify-between gap-2 border-b border-border/75 bg-card px-2">
-            <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-1">
-              {openTabs.map((tabId) => {
-                const isActive = tabId === activeTabId;
-                const isConverge = tabId === SPECKIT_CONVERGE_TAB_ID;
-                const label = isConverge ? messages(STAGE_TITLES.converge) : specKitBasename(tabId);
-                const stageId = isConverge
-                  ? "converge"
-                  : resolveSpecKitStageForPath(tabId, activeFeaturePath);
-                const stageStatus = stageId ? stageStatusById.get(stageId) : undefined;
+          <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border/75 bg-card px-2">
+            <ScrollArea radius="none" hideScrollbars scrollFade className="h-full min-w-0 flex-1">
+              <div className="flex h-full w-max min-w-full items-center gap-1" role="tablist">
+                {openTabs.map((tabId) => {
+                  const isActive = tabId === activeTabId;
+                  const isConverge = tabId === SPECKIT_CONVERGE_TAB_ID;
+                  const label = isConverge
+                    ? messages(STAGE_TITLES.converge)
+                    : specKitBasename(tabId);
+                  const stageId = isConverge
+                    ? "converge"
+                    : resolveSpecKitStageForPath(tabId, activeFeaturePath);
+                  const stageStatus = stageId ? stageStatusById.get(stageId) : undefined;
 
-                return (
-                  <div
-                    key={tabId}
-                    role="tab"
-                    aria-selected={isActive}
-                    tabIndex={0}
-                    onClick={() => handleSelectTab(tabId)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        handleSelectTab(tabId);
-                      }
-                    }}
-                    className={cn(
-                      "group/tab flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
-                      isActive
-                        ? "border-border/75 bg-background font-medium text-foreground shadow-2xs"
-                        : "border-transparent text-muted-foreground hover:bg-background/50 hover:text-foreground",
-                    )}
-                  >
-                    <PanelTabCloseButton
-                      label={gt`Close ${{ tab: label }}`}
-                      onClick={() => handleCloseTab(tabId)}
-                    >
-                      {stageStatus ? (
-                        <span
-                          className={cn("size-2 rounded-full", stageDotClassName(stageStatus))}
-                        />
-                      ) : isConverge ? (
-                        <ShieldCheck className="size-3" />
-                      ) : (
-                        <FileText className="size-3" />
+                  return (
+                    <div
+                      key={tabId}
+                      role="tab"
+                      aria-selected={isActive}
+                      tabIndex={0}
+                      onClick={() => handleSelectTab(tabId)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          handleSelectTab(tabId);
+                        }
+                      }}
+                      className={cn(
+                        "group/tab relative isolate flex h-6 max-w-44 shrink-0 cursor-pointer items-center gap-1 rounded-md pr-2 pl-1.5 text-xs leading-none transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
+                        isActive
+                          ? "bg-accent font-medium text-foreground"
+                          : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
                       )}
-                    </PanelTabCloseButton>
-                    <span dir="ltr" className="max-w-44 truncate font-mono">
-                      {label}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+                    >
+                      <PanelTabCloseButton
+                        label={gt`Close ${{ tab: label }}`}
+                        onClick={() => handleCloseTab(tabId)}
+                      >
+                        {stageStatus ? (
+                          <span
+                            className={cn("size-2 rounded-full", stageDotClassName(stageStatus))}
+                          />
+                        ) : isConverge ? (
+                          <ShieldCheck className="size-3" />
+                        ) : (
+                          <FileText className="size-3" />
+                        )}
+                      </PanelTabCloseButton>
+                      <span dir="ltr" className="truncate font-mono">
+                        {label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </ScrollArea>
 
-            <div className="flex shrink-0 items-center gap-1.5 py-1">
+            <div className="flex shrink-0 items-center gap-1.5">
               {activeTabIsMarkdown ? (
                 <div className="inline-flex items-center gap-0.5 rounded-md border border-border/75 bg-background p-0.5">
                   <Button
