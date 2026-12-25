@@ -106,7 +106,35 @@ export interface SpecKitPipelineSnapshot {
 }
 
 const CHECKBOX_LINE_RE = /^\s*[-*+]\s+\[([ xX])\]\s+(.+?)\s*$/;
-const FEATURE_PREFIX_RE = /^(\d+)-/;
+const FEATURE_PREFIX_RE = /^(\d+)-(.+)$/;
+
+export interface ParsedSpecKitFeatureName {
+  readonly number: string | null;
+  readonly slug: string;
+}
+
+export function parseSpecKitFeatureName(name: string): ParsedSpecKitFeatureName {
+  const match = FEATURE_PREFIX_RE.exec(name);
+  if (!match) {
+    return { number: null, slug: name };
+  }
+  return {
+    number: match[1] ?? null,
+    slug: match[2] ?? name,
+  };
+}
+
+export function filterSpecKitFeatures(
+  features: ReadonlyArray<SpecKitFeatureFolder>,
+  query: string,
+): ReadonlyArray<SpecKitFeatureFolder> {
+  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return features;
+  return features.filter((feature) => {
+    const haystack = `${feature.name} ${feature.name.replaceAll("-", " ")}`.toLowerCase();
+    return tokens.every((token) => haystack.includes(token));
+  });
+}
 
 export function hasDirectoryEntry(
   entries: ReadonlyArray<Pick<ProjectEntry, "path" | "kind">>,

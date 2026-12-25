@@ -14,7 +14,11 @@ import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import {
   ArrowRightCircle,
+  Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsUpDown,
   Circle,
   CircleDot,
   Compass,
@@ -33,8 +37,18 @@ import {
 } from "~/components/files/projectFilesQueryState";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import {
+  Combobox,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxPopup,
+  ComboboxSearchInput,
+  ComboboxTrigger,
+} from "~/components/ui/combobox";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Spinner } from "~/components/ui/spinner";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/utils";
 import type { FileTabMode } from "~/rightPanelStore";
 import { projectEnvironment, specKitStatusQuery } from "~/state/projects";
@@ -42,8 +56,11 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import {
   buildSpecKitPipelineSnapshot,
   buildSpecKitStagePrompt,
+  filterSpecKitFeatures,
   hasDirectoryEntry,
+  parseSpecKitFeatureName,
   SPECKIT_QUICK_COMMANDS,
+  type SpecKitFeatureFolder,
   type SpecKitStageId,
   type SpecKitStageState,
   type SpecKitStageStatus,
@@ -143,6 +160,140 @@ function StageStatusBadge({ status }: { readonly status: SpecKitStageStatus }) {
         </Badge>
       );
   }
+}
+
+function stageSegmentClassName(status: SpecKitStageStatus): string {
+  switch (status) {
+    case "done":
+      return "bg-primary";
+    case "in_progress":
+      return "bg-info";
+    case "next":
+      return "bg-warning/70";
+    case "pending":
+      return "bg-muted";
+  }
+}
+
+function SpecFeatureSelector({
+  features,
+  activeFeature,
+  onSelect,
+}: {
+  readonly features: ReadonlyArray<SpecKitFeatureFolder>;
+  readonly activeFeature: SpecKitFeatureFolder | null;
+  readonly onSelect: (featurePath: string) => void;
+}) {
+  const gt = useGT();
+  const [query, setQuery] = useState("");
+  const filteredFeatures = filterSpecKitFeatures(features, query);
+  const activeIndex = activeFeature
+    ? features.findIndex((feature) => feature.path === activeFeature.path)
+    : -1;
+  const parsedActive = activeFeature ? parseSpecKitFeatureName(activeFeature.name) : null;
+  const hasNewer = activeIndex > 0;
+  const hasOlder = activeIndex >= 0 && activeIndex < features.length - 1;
+
+  return (
+    <div className="flex items-center gap-1.5">
+      <div className="min-w-0 flex-1">
+        <Combobox
+          items={features}
+          filteredItems={filteredFeatures}
+          autoHighlight
+          itemToStringLabel={(feature) => feature.name}
+          isItemEqualToValue={(left, right) => left.path === right.path}
+          value={activeFeature}
+          onOpenChange={(open) => {
+            if (!open) setQuery("");
+          }}
+          onValueChange={(feature) => {
+            if (feature && feature.path !== activeFeature?.path) {
+              onSelect(feature.path);
+            }
+          }}
+        >
+          <ComboboxTrigger
+            render={<Button variant="outline" size="sm" />}
+            aria-label={gt`Select active spec`}
+            className="w-full justify-between"
+          >
+            <span className="flex min-w-0 flex-1 items-center gap-2 text-left">
+              {parsedActive?.number ? (
+                <Badge size="sm" variant="secondary">
+                  <span className="font-mono tabular-nums">{parsedActive.number}</span>
+                </Badge>
+              ) : null}
+              <span dir="ltr" className="truncate font-mono text-xs text-foreground">
+                {parsedActive?.slug ?? ""}
+              </span>
+            </span>
+            <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
+          </ComboboxTrigger>
+          <ComboboxPopup align="start" className="w-(--anchor-width) min-w-64 overflow-hidden">
+            <ComboboxSearchInput
+              dir="ltr"
+              placeholder={gt`Search specs...`}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            <ComboboxEmpty>
+              <T>No matching specs.</T>
+            </ComboboxEmpty>
+            <ComboboxList scrollAreaClassName="max-h-64">
+              {(feature: SpecKitFeatureFolder) => {
+                const parsed = parseSpecKitFeatureName(feature.name);
+                const isSelected = activeFeature?.path === feature.path;
+                return (
+                  <ComboboxItem key={feature.path} value={feature} hideIndicator>
+                    {parsed.number ? (
+                      <span className="w-8 shrink-0 font-mono text-2xs text-muted-foreground tabular-nums">
+                        {parsed.number}
+                      </span>
+                    ) : null}
+                    <span dir="ltr" className="min-w-0 flex-1 truncate font-mono text-xs">
+                      {parsed.slug}
+                    </span>
+                    {isSelected ? (
+                      <Check className="ml-auto size-3.5 shrink-0 text-foreground" />
+                    ) : null}
+                  </ComboboxItem>
+                );
+              }}
+            </ComboboxList>
+          </ComboboxPopup>
+        </Combobox>
+      </div>
+      {features.length > 1 ? (
+        <div className="flex shrink-0 items-center gap-0.5">
+          <Button
+            size="icon-xs"
+            variant="ghost"
+            disabled={!hasNewer}
+            aria-label={gt`Newer spec`}
+            onClick={() => {
+              const target = features[activeIndex - 1];
+              if (target) onSelect(target.path);
+            }}
+          >
+            <ChevronLeft className="size-3.5" />
+          </Button>
+          <Button
+            size="icon-xs"
+            variant="ghost"
+            disabled={!hasOlder}
+            aria-label={gt`Older spec`}
+            onClick={() => {
+              const target = features[activeIndex + 1];
+              if (target) onSelect(target.path);
+            }}
+          >
+            <ChevronRight className="size-3.5" />
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 interface CliRunFeedback {
@@ -335,7 +486,6 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
 
   const cliReady = cliStatus ? cliStatus.specifyAvailable || cliStatus.uvxAvailable : false;
   const completedStages = snapshot.stages.filter((stage) => stage.status === "done").length;
-  const stageProgressPercent = Math.round((completedStages / snapshot.stages.length) * 100);
   const taskProgressPercent =
     snapshot.taskSummary.total > 0
       ? Math.round((snapshot.taskSummary.completed / snapshot.taskSummary.total) * 100)
@@ -493,6 +643,11 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
                 <span className="font-medium text-foreground text-xs">
                   <T>Active spec</T>
                 </span>
+                {snapshot.features.length > 0 ? (
+                  <Badge size="sm" variant="secondary">
+                    <span className="tabular-nums">{snapshot.features.length}</span>
+                  </Badge>
+                ) : null}
               </div>
               <span className="text-2xs text-muted-foreground tabular-nums">
                 <T>
@@ -502,21 +657,11 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
             </div>
 
             {snapshot.features.length > 0 ? (
-              <div className="flex flex-wrap gap-1.5">
-                {snapshot.features.map((feature) => {
-                  const isSelected = snapshot.activeFeature?.path === feature.path;
-                  return (
-                    <Button
-                      key={feature.path}
-                      size="xs"
-                      variant={isSelected ? "secondary" : "outline"}
-                      onClick={() => setSelectedFeaturePath(feature.path)}
-                    >
-                      <span className="font-mono">{feature.name}</span>
-                    </Button>
-                  );
-                })}
-              </div>
+              <SpecFeatureSelector
+                features={snapshot.features}
+                activeFeature={snapshot.activeFeature}
+                onSelect={setSelectedFeaturePath}
+              />
             ) : (
               <p className="text-muted-foreground text-xs">
                 <T>
@@ -526,11 +671,28 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
               </p>
             )}
 
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary transition-[width] duration-200"
-                style={{ width: `${stageProgressPercent}%` }}
-              />
+            <div className="flex items-center gap-1">
+              {snapshot.stages.map((stage) => {
+                const label = messages(STAGE_COPY[stage.definition.id].title);
+                return (
+                  <Tooltip key={stage.definition.id}>
+                    <TooltipTrigger
+                      render={
+                        <button
+                          type="button"
+                          aria-label={label}
+                          onClick={() => setSelectedStageId(stage.definition.id)}
+                          className={cn(
+                            "h-1.5 flex-1 cursor-pointer rounded-full transition-opacity hover:opacity-85",
+                            stageSegmentClassName(stage.status),
+                          )}
+                        />
+                      }
+                    />
+                    <TooltipPopup side="bottom">{label}</TooltipPopup>
+                  </Tooltip>
+                );
+              })}
             </div>
           </div>
 

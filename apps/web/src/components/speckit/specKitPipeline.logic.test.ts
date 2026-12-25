@@ -3,6 +3,8 @@ import {
   buildSpecKitPipelineSnapshot,
   buildSpecKitStagePrompt,
   extractSpecKitFeatures,
+  filterSpecKitFeatures,
+  parseSpecKitFeatureName,
   parseSpecKitTasks,
 } from "./specKitPipeline.logic";
 
@@ -20,6 +22,31 @@ describe("specKitPipeline.logic", () => {
       "002-search",
       "001-initial-auth",
     ]);
+  });
+
+  it("parses numbered feature folder names and filters by multi-token query", () => {
+    expect(parseSpecKitFeatureName("024-erd-code-domain-scope")).toEqual({
+      number: "024",
+      slug: "erd-code-domain-scope",
+    });
+    expect(parseSpecKitFeatureName("standalone-spec")).toEqual({
+      number: null,
+      slug: "standalone-spec",
+    });
+
+    const features = [
+      { name: "024-erd-code-domain-scope", path: "specs/024-erd-code-domain-scope" },
+      { name: "014-nestjs-authentication", path: "specs/014-nestjs-authentication" },
+      { name: "011-nestjs-authorization", path: "specs/011-nestjs-authorization" },
+    ];
+    expect(filterSpecKitFeatures(features, "nestjs auth").map((f) => f.name)).toEqual([
+      "014-nestjs-authentication",
+      "011-nestjs-authorization",
+    ]);
+    expect(filterSpecKitFeatures(features, "024 scope").map((f) => f.name)).toEqual([
+      "024-erd-code-domain-scope",
+    ]);
+    expect(filterSpecKitFeatures(features, "   ")).toHaveLength(3);
   });
 
   it("parses markdown task checkboxes and counts progress", () => {
