@@ -199,6 +199,7 @@ import {
   selectActiveRightPanel,
   useRightPanelStore,
 } from "../rightPanelStore";
+import { useSpecKitStudioStore } from "./speckit/specKitStudioStore";
 import { getLatestThreadForProject, sortThreads } from "@t3tools/client-runtime/state/thread-sort";
 import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 import {
@@ -1896,6 +1897,16 @@ function OpenCommandPaletteDialog(props: {
       icon: <CompassIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         useRightPanelStore.getState().open(threadRef, "speckit");
+      },
+    });
+    actionItems.push({
+      kind: "action",
+      value: "action:open-thread-speckit-studio",
+      searchTerms: ["speckit", "spec kit", "studio", "detail", "sdd", "specification", "explorer"],
+      title: gt`Open Spec Kit Studio`,
+      icon: <CompassIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        useSpecKitStudioStore.getState().openStudio(threadRef);
       },
     });
   }

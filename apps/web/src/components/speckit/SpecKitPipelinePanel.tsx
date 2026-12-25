@@ -14,38 +14,27 @@ import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import {
   ArrowRightCircle,
-  Check,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsUpDown,
   Circle,
   CircleDot,
   Compass,
   Download,
   FileText,
   FolderGit2,
+  Maximize2,
   Play,
   RefreshCw,
   Terminal,
 } from "lucide-react";
 import { useState } from "react";
 import { type DraftId, useComposerDraftStore } from "~/composerDraftStore";
+import { FileMarkdownPreview } from "~/components/files/FileMarkdownPreview";
 import {
   useProjectEntriesQuery,
   useProjectFileQuery,
 } from "~/components/files/projectFilesQueryState";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import {
-  Combobox,
-  ComboboxEmpty,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxPopup,
-  ComboboxSearchInput,
-  ComboboxTrigger,
-} from "~/components/ui/combobox";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Spinner } from "~/components/ui/spinner";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
@@ -53,18 +42,17 @@ import { cn } from "~/lib/utils";
 import type { FileTabMode } from "~/rightPanelStore";
 import { projectEnvironment, specKitStatusQuery } from "~/state/projects";
 import { useAtomCommand } from "~/state/use-atom-command";
+import { SpecFeatureSelector } from "./SpecFeatureSelector";
 import {
   buildSpecKitPipelineSnapshot,
   buildSpecKitStagePrompt,
-  filterSpecKitFeatures,
   hasDirectoryEntry,
-  parseSpecKitFeatureName,
   SPECKIT_QUICK_COMMANDS,
-  type SpecKitFeatureFolder,
   type SpecKitStageId,
   type SpecKitStageState,
   type SpecKitStageStatus,
 } from "./specKitPipeline.logic";
+import { selectSpecKitActiveFeature, useSpecKitStudioStore } from "./specKitStudioStore";
 
 const EMPTY_SPECKIT_STATUS_ATOM = Atom.make(AsyncResult.initial<SpecKitStatusResult, never>(false));
 
@@ -175,127 +163,6 @@ function stageSegmentClassName(status: SpecKitStageStatus): string {
   }
 }
 
-function SpecFeatureSelector({
-  features,
-  activeFeature,
-  onSelect,
-}: {
-  readonly features: ReadonlyArray<SpecKitFeatureFolder>;
-  readonly activeFeature: SpecKitFeatureFolder | null;
-  readonly onSelect: (featurePath: string) => void;
-}) {
-  const gt = useGT();
-  const [query, setQuery] = useState("");
-  const filteredFeatures = filterSpecKitFeatures(features, query);
-  const activeIndex = activeFeature
-    ? features.findIndex((feature) => feature.path === activeFeature.path)
-    : -1;
-  const parsedActive = activeFeature ? parseSpecKitFeatureName(activeFeature.name) : null;
-  const hasNewer = activeIndex > 0;
-  const hasOlder = activeIndex >= 0 && activeIndex < features.length - 1;
-
-  return (
-    <div className="flex items-center gap-1.5">
-      <div className="min-w-0 flex-1">
-        <Combobox
-          items={features}
-          filteredItems={filteredFeatures}
-          autoHighlight
-          itemToStringLabel={(feature) => feature.name}
-          isItemEqualToValue={(left, right) => left.path === right.path}
-          value={activeFeature}
-          onOpenChange={(open) => {
-            if (!open) setQuery("");
-          }}
-          onValueChange={(feature) => {
-            if (feature && feature.path !== activeFeature?.path) {
-              onSelect(feature.path);
-            }
-          }}
-        >
-          <ComboboxTrigger
-            render={<Button variant="outline" size="sm" />}
-            aria-label={gt`Select active spec`}
-            className="w-full justify-between"
-          >
-            <span className="flex min-w-0 flex-1 items-center gap-2 text-left">
-              {parsedActive?.number ? (
-                <Badge size="sm" variant="secondary">
-                  <span className="font-mono tabular-nums">{parsedActive.number}</span>
-                </Badge>
-              ) : null}
-              <span dir="ltr" className="truncate font-mono text-xs text-foreground">
-                {parsedActive?.slug ?? ""}
-              </span>
-            </span>
-            <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
-          </ComboboxTrigger>
-          <ComboboxPopup align="start" className="w-(--anchor-width) min-w-64 overflow-hidden">
-            <ComboboxSearchInput
-              dir="ltr"
-              placeholder={gt`Search specs...`}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            <ComboboxEmpty>
-              <T>No matching specs.</T>
-            </ComboboxEmpty>
-            <ComboboxList scrollAreaClassName="max-h-64">
-              {(feature: SpecKitFeatureFolder) => {
-                const parsed = parseSpecKitFeatureName(feature.name);
-                const isSelected = activeFeature?.path === feature.path;
-                return (
-                  <ComboboxItem key={feature.path} value={feature} hideIndicator>
-                    {parsed.number ? (
-                      <span className="w-8 shrink-0 font-mono text-2xs text-muted-foreground tabular-nums">
-                        {parsed.number}
-                      </span>
-                    ) : null}
-                    <span dir="ltr" className="min-w-0 flex-1 truncate font-mono text-xs">
-                      {parsed.slug}
-                    </span>
-                    {isSelected ? (
-                      <Check className="ml-auto size-3.5 shrink-0 text-foreground" />
-                    ) : null}
-                  </ComboboxItem>
-                );
-              }}
-            </ComboboxList>
-          </ComboboxPopup>
-        </Combobox>
-      </div>
-      {features.length > 1 ? (
-        <div className="flex shrink-0 items-center gap-0.5">
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            disabled={!hasNewer}
-            aria-label={gt`Newer spec`}
-            onClick={() => {
-              const target = features[activeIndex - 1];
-              if (target) onSelect(target.path);
-            }}
-          >
-            <ChevronLeft className="size-3.5" />
-          </Button>
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            disabled={!hasOlder}
-            aria-label={gt`Older spec`}
-            onClick={() => {
-              const target = features[activeIndex + 1];
-              if (target) onSelect(target.path);
-            }}
-          >
-            <ChevronRight className="size-3.5" />
-          </Button>
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
 interface CliRunFeedback {
   readonly ok: boolean;
   readonly command: string;
@@ -304,6 +171,7 @@ interface CliRunFeedback {
 
 export interface SpecKitPipelinePanelProps {
   readonly environmentId: EnvironmentId;
+  readonly threadRef: ScopedThreadRef;
   readonly projectName: string | null;
   readonly workspaceRoot: string | undefined;
   readonly workspaceRevision: string | null;
@@ -312,11 +180,22 @@ export interface SpecKitPipelinePanelProps {
 }
 
 export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
-  const { environmentId, projectName, workspaceRoot, workspaceRevision, composerDraftTarget } =
-    props;
+  const {
+    environmentId,
+    threadRef,
+    projectName,
+    workspaceRoot,
+    workspaceRevision,
+    composerDraftTarget,
+  } = props;
   const gt = useGT();
   const messages = useMessages();
-  const [selectedFeaturePath, setSelectedFeaturePath] = useState<string | null>(null);
+  const selectedFeaturePath = useSpecKitStudioStore((state) =>
+    selectSpecKitActiveFeature(state.activeFeatureByThreadKey, threadRef),
+  );
+  const setSelectedFeaturePath = (featurePath: string | null) => {
+    useSpecKitStudioStore.getState().setActiveFeature(threadRef, featurePath);
+  };
   const [selectedStageId, setSelectedStageId] = useState<SpecKitStageId | null>(null);
   const [selectedIntegration, setSelectedIntegration] = useState<SpecKitIntegration>("claude");
   const [runningAction, setRunningAction] = useState<string | null>(null);
@@ -536,6 +415,16 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1">
+          <Button
+            size="xs"
+            variant="outline"
+            onClick={() =>
+              useSpecKitStudioStore.getState().openStudio(threadRef, activeFeaturePath)
+            }
+          >
+            <Maximize2 className="size-3" />
+            <T>Studio</T>
+          </Button>
           <Button
             size="icon-xs"
             variant="ghost"
@@ -851,10 +740,16 @@ export default function SpecKitPipelinePanel(props: SpecKitPipelinePanelProps) {
                   </ul>
                 ) : null
               ) : previewContent ? (
-                <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-lg border border-border/75 bg-muted/40 p-2.5 font-mono text-2xs text-foreground">
-                  {previewContent.slice(0, 1600)}
-                  {previewContent.length > 1600 ? "\n…" : ""}
-                </pre>
+                <div className="max-h-60 overflow-auto rounded-lg border border-border/75 bg-background">
+                  <FileMarkdownPreview
+                    text={previewContent}
+                    cwd={cwd}
+                    relativePath={previewArtifactPath}
+                    threadRef={threadRef}
+                    workspaceMutationId={workspaceRevision}
+                    className="px-3 py-2.5 text-xs"
+                  />
+                </div>
               ) : null}
             </div>
           ) : null}

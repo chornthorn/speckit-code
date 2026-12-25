@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  buildSpecKitExplorerTree,
   buildSpecKitPipelineSnapshot,
   buildSpecKitStagePrompt,
   extractSpecKitFeatures,
   filterSpecKitFeatures,
+  filterSpecKitTreeNodes,
+  isSpecKitMarkdownPath,
   parseSpecKitFeatureName,
   parseSpecKitTasks,
+  resolveDefaultSpecTabs,
 } from "./specKitPipeline.logic";
 
 describe("specKitPipeline.logic", () => {
@@ -135,5 +139,59 @@ describe("specKitPipeline.logic", () => {
     expect(buildSpecKitStagePrompt("specify", feature)).toBe("/speckit-specify ");
     expect(buildSpecKitStagePrompt("plan", feature)).toBe("/speckit-plan specs/001-demo");
     expect(buildSpecKitStagePrompt("converge", feature)).toBe("/speckit-converge specs/001-demo");
+  });
+
+  it("builds and filters a spec-scoped file explorer tree with SDD files ordered first", () => {
+    const activeFeature = {
+      name: "024-erd-code-domain-scope",
+      path: "specs/024-erd-code-domain-scope",
+    };
+    const tree = buildSpecKitExplorerTree({
+      activeFeature,
+      hasSpecifyDir: true,
+      entries: [
+        { path: "specs/024-erd-code-domain-scope/research.md", kind: "file" },
+        { path: "specs/024-erd-code-domain-scope/tasks.md", kind: "file" },
+        { path: "specs/024-erd-code-domain-scope/spec.md", kind: "file" },
+        { path: "specs/024-erd-code-domain-scope/plan.md", kind: "file" },
+        { path: "specs/024-erd-code-domain-scope/contracts", kind: "directory" },
+        { path: "specs/024-erd-code-domain-scope/contracts/domain.ts", kind: "file" },
+        { path: ".specify/memory", kind: "directory" },
+        { path: ".specify/memory/constitution.md", kind: "file" },
+      ],
+    });
+
+    expect(tree.map((node) => node.name)).toEqual(["024-erd-code-domain-scope", ".specify"]);
+    expect(tree[0]?.children.map((node) => node.name)).toEqual([
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "research.md",
+      "contracts",
+    ]);
+    expect(tree[0]?.children[0]?.stageId).toBe("specify");
+
+    const filtered = filterSpecKitTreeNodes(tree, "domain.ts");
+    expect(filtered).toHaveLength(1);
+    expect(filtered[0]?.children.map((node) => node.name)).toEqual(["contracts"]);
+    expect(filtered[0]?.children[0]?.children.map((node) => node.name)).toEqual(["domain.ts"]);
+
+    expect(
+      resolveDefaultSpecTabs(
+        [
+          { path: "specs/024-erd-code-domain-scope/plan.md", kind: "file" },
+          { path: "specs/024-erd-code-domain-scope/spec.md", kind: "file" },
+        ],
+        activeFeature.path,
+        true,
+      ),
+    ).toEqual([
+      "specs/024-erd-code-domain-scope/spec.md",
+      "specs/024-erd-code-domain-scope/plan.md",
+    ]);
+    expect(isSpecKitMarkdownPath("specs/024-erd-code-domain-scope/spec.md")).toBe(true);
+    expect(isSpecKitMarkdownPath("specs/024-erd-code-domain-scope/contracts/domain.ts")).toBe(
+      false,
+    );
   });
 });

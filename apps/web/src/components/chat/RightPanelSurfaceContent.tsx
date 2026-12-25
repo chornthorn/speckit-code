@@ -416,6 +416,7 @@ function SelectedSurface(props: RightPanelSurfaceContentProps) {
           <SpecKitPipelinePanel
             key={scopedThreadKey(threadRef)}
             environmentId={props.environmentId}
+            threadRef={threadRef}
             projectName={props.files.projectName}
             workspaceRoot={props.files.workspaceRoot}
             workspaceRevision={props.workspaceRevision}

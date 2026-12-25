@@ -306,3 +306,174 @@ export function buildSpecKitStagePrompt(
   }
   return `${stage.command} `;
 }
+
+export interface SpecKitTreeNode {
+  readonly path: string;
+  readonly name: string;
+  readonly kind: "file" | "directory";
+  readonly stageId: SpecKitStageId | null;
+  readonly children: ReadonlyArray<SpecKitTreeNode>;
+}
+
+const MARKDOWN_EXT_RE = /\.(md|mdx|markdown)$/i;
+
+export function isSpecKitMarkdownPath(relativePath: string): boolean {
+  return MARKDOWN_EXT_RE.test(relativePath);
+}
+
+export function specKitBasename(relativePath: string): string {
+  const normalized = relativePath.replace(/\/+$/, "");
+  const slashIndex = normalized.lastIndexOf("/");
+  return slashIndex >= 0 ? normalized.slice(slashIndex + 1) : normalized;
+}
+
+export function resolveSpecKitStageForPath(
+  relativePath: string,
+  activeFeaturePath: string | null,
+): SpecKitStageId | null {
+  if (relativePath === ".specify/memory/constitution.md") return "constitution";
+  if (!activeFeaturePath) return null;
+  if (relativePath === `${activeFeaturePath}/spec.md`) return "specify";
+  if (relativePath === `${activeFeaturePath}/plan.md`) return "plan";
+  if (relativePath === `${activeFeaturePath}/tasks.md`) return "tasks";
+  return null;
+}
+
+export function resolveSpecKitCommandForPath(
+  relativePath: string,
+  activeFeature: SpecKitFeatureFolder | null,
+): string {
+  const stageId = resolveSpecKitStageForPath(relativePath, activeFeature?.path ?? null);
+  if (stageId === "tasks") {
+    return buildSpecKitStagePrompt("implement", activeFeature);
+  }
+  if (stageId) {
+    return buildSpecKitStagePrompt(stageId, activeFeature);
+  }
+  if (activeFeature) {
+    return `/speckit-plan ${activeFeature.path}`;
+  }
+  return "/speckit-specify ";
+}
+
+function sortTreeNodes(
+  nodes: ReadonlyArray<SpecKitTreeNode>,
+  activeFeaturePath: string | null,
+): ReadonlyArray<SpecKitTreeNode> {
+  const stagePriority = (node: SpecKitTreeNode): number => {
+    if (node.kind === "directory") return 10;
+    const stageId = resolveSpecKitStageForPath(node.path, activeFeaturePath);
+    if (stageId === "specify") return 0;
+    if (stageId === "plan") return 1;
+    if (stageId === "tasks") return 2;
+    if (stageId === "constitution") return 3;
+    return 5;
+  };
+  return nodes.toSorted((left, right) => {
+    const priorityDiff = stagePriority(left) - stagePriority(right);
+    if (priorityDiff !== 0) return priorityDiff;
+    return left.name.localeCompare(right.name);
+  });
+}
+
+export function buildSpecKitExplorerTree(input: {
+  readonly entries: ReadonlyArray<Pick<ProjectEntry, "path" | "kind">>;
+  readonly activeFeature: SpecKitFeatureFolder | null;
+  readonly hasSpecifyDir: boolean;
+}): ReadonlyArray<SpecKitTreeNode> {
+  const { entries, activeFeature, hasSpecifyDir } = input;
+  const childrenByParent = new Map<string, Array<Pick<ProjectEntry, "path" | "kind">>>();
+
+  for (const entry of entries) {
+    const normalized = entry.path.replace(/\/+$/, "");
+    const slashIndex = normalized.lastIndexOf("/");
+    const parent = slashIndex >= 0 ? normalized.slice(0, slashIndex) : "";
+    const list = childrenByParent.get(parent) ?? [];
+    list.push({ path: normalized, kind: entry.kind });
+    childrenByParent.set(parent, list);
+  }
+
+  const buildChildren = (dirPath: string): ReadonlyArray<SpecKitTreeNode> => {
+    const rawChildren = childrenByParent.get(dirPath) ?? [];
+    const built = rawChildren.map((entry) => ({
+      path: entry.path,
+      name: specKitBasename(entry.path),
+      kind: entry.kind,
+      stageId:
+        entry.kind === "file"
+          ? resolveSpecKitStageForPath(entry.path, activeFeature?.path ?? null)
+          : null,
+      children: entry.kind === "directory" ? buildChildren(entry.path) : [],
+    }));
+    return sortTreeNodes(built, activeFeature?.path ?? null);
+  };
+
+  const roots: SpecKitTreeNode[] = [];
+  if (activeFeature) {
+    roots.push({
+      path: activeFeature.path,
+      name: activeFeature.name,
+      kind: "directory",
+      stageId: null,
+      children: buildChildren(activeFeature.path),
+    });
+  }
+  if (hasSpecifyDir) {
+    roots.push({
+      path: ".specify",
+      name: ".specify",
+      kind: "directory",
+      stageId: null,
+      children: buildChildren(".specify"),
+    });
+  }
+  return roots;
+}
+
+export function filterSpecKitTreeNodes(
+  nodes: ReadonlyArray<SpecKitTreeNode>,
+  query: string,
+): ReadonlyArray<SpecKitTreeNode> {
+  const normalized = query.trim().toLowerCase();
+  if (normalized.length === 0) return nodes;
+  const out: SpecKitTreeNode[] = [];
+  for (const node of nodes) {
+    if (node.kind === "file") {
+      if (
+        node.name.toLowerCase().includes(normalized) ||
+        node.path.toLowerCase().includes(normalized)
+      ) {
+        out.push(node);
+      }
+    } else {
+      const matchedChildren = filterSpecKitTreeNodes(node.children, normalized);
+      if (matchedChildren.length > 0 || node.name.toLowerCase().includes(normalized)) {
+        out.push({
+          ...node,
+          children: matchedChildren.length > 0 ? matchedChildren : node.children,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+export function resolveDefaultSpecTabs(
+  activeFeatureEntries: ReadonlyArray<Pick<ProjectEntry, "path" | "kind">>,
+  activeFeaturePath: string | null,
+  hasConstitution: boolean,
+): ReadonlyArray<string> {
+  const tabs: string[] = [];
+  if (activeFeaturePath) {
+    for (const fileName of ["spec.md", "plan.md", "tasks.md"]) {
+      const candidate = `${activeFeaturePath}/${fileName}`;
+      if (activeFeatureEntries.some((entry) => entry.kind === "file" && entry.path === candidate)) {
+        tabs.push(candidate);
+      }
+    }
+  }
+  if (tabs.length === 0 && hasConstitution) {
+    tabs.push(".specify/memory/constitution.md");
+  }
+  return tabs;
+}
