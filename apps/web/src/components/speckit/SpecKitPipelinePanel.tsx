@@ -1,15 +1,16 @@
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import {
-  type EnvironmentId,
-  type ScopedThreadRef,
-  type SpecKitExtensionName,
-  type SpecKitIntegration,
-  type SpecKitRunInput,
-  type SpecKitStatusResult,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type {
+  SpecKitExtensionName,
+  SpecKitIntegration,
+  SpecKitRunInput,
+  SpecKitStatusResult,
+} from "@t3tools/contracts/speckit";
 import * as Cause from "effect/Cause";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import {
   ArrowRightCircle,
