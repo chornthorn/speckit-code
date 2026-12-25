@@ -78,6 +78,7 @@
     "./settings": "./src/settings.ts",
     "./settingsSecretValue": "./src/settingsSecretValue.ts",
     "./sourceControl": "./src/sourceControl.ts",
+    "./speckit": "./src/speckit.ts",
     "./speech": "./src/speech.ts",
     "./t3ProjectFile": "./src/t3ProjectFile.ts",
     "./terminal": "./src/terminal.ts",

@@ -504,6 +504,8 @@ import {
   type LocalThreadErrorEntry,
   makeThreadErrorSetter,
 } from "./ChatView.logic";
+import { SpecKitStudioHost } from "./speckit/SpecKitStudioHost";
+import { selectSpecKitStudioOpen, useSpecKitStudioStore } from "./speckit/specKitStudioStore";
 
 const EMPTY_PROVIDERS: ServerProvider[] = [];
 const ACTIVE_RUN_STATUSES: ReadonlySet<string> = new Set([
@@ -1381,6 +1383,17 @@ export default function ChatView(props: ChatViewProps) {
       ? scopeProjectRef(activeThreadEnvironmentId, activeThreadProjectId)
       : null;
   const activeProject = useProject(activeProjectRef);
+  const specKitStudioRequested = useSpecKitStudioStore((state) =>
+    selectSpecKitStudioOpen(state.openByThreadKey, activeThreadRef),
+  );
+  const specKitChatDockOpen = useSpecKitStudioStore((state) => state.chatDockOpen);
+  const specKitChatDockWidth = useSpecKitStudioStore((state) => state.chatDockWidth);
+  const specKitStudioActive =
+    specKitStudioRequested &&
+    !embedded &&
+    !shouldUsePlanSidebarSheet &&
+    activeThreadRef !== null &&
+    activeProject !== null;
   const canMoveWorkspace = useAtomValue(canMoveThreadWorkspaceAtom(environmentId));
   const workspacePath = activeThread?.worktreePath ?? activeProject?.workspaceRoot;
   const missingPath = missingWorkspacePath(serverRuntime?.lastError);
@@ -2893,6 +2906,7 @@ export default function ChatView(props: ChatViewProps) {
     addFilesSurfaceStable,
     addPullRequestSurfaceStable,
     addPullRequestsSurfaceStable,
+    addSpecKitSurfaceStable,
     addSubagentsSurfaceStable,
     closePreviewPanelStable,
     copyRightPanelFilePathStable,
@@ -4170,28 +4184,40 @@ export default function ChatView(props: ChatViewProps) {
   } = activeThread;
   const detailsTaskList = embedded ? null : findLatestTaskList(serverProjection);
 
+  const chatColumnHidden = specKitStudioActive ? !specKitChatDockOpen : rightPanelMaximized;
+
   const content = (
     <div
       ref={setWorkspaceLayoutElement}
-      className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background"
+      className={cn(
+        "relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background",
+        specKitStudioActive && "flex-row-reverse",
+      )}
     >
       {embedded ? null : (
         <DeviceSetupDialogHost threadKey={activeThreadKey} threadRef={activeThreadRef} />
       )}
-      {rightPanelControlsAtRoot && !embedded ? panelLayoutControls : null}
+      {rightPanelControlsAtRoot && !embedded && !specKitStudioActive ? panelLayoutControls : null}
       <div
         className={cn(
           "flex min-h-0 min-w-0 flex-col overflow-x-hidden",
-          rightPanelMaximized ? "w-0 flex-none" : "flex-1",
+          chatColumnHidden
+            ? "w-0 flex-none"
+            : specKitStudioActive
+              ? "flex-none border-l border-border/75"
+              : "flex-1",
         )}
-        data-chat-column-maximized-away={rightPanelMaximized ? "true" : "false"}
+        data-chat-column-maximized-away={chatColumnHidden ? "true" : "false"}
         data-chat-column
         style={
           {
             "--chat-header-height": embedded ? "0px" : "var(--workspace-topbar-height)",
+            ...(specKitStudioActive && specKitChatDockOpen
+              ? { width: `${specKitChatDockWidth}px` }
+              : {}),
           } as CSSProperties
         }
-        inert={rightPanelMaximized}
+        inert={chatColumnHidden}
         onMouseUp={preventMiddleClickPasteOutsideEditable}
       >
         {embedded ? null : (
@@ -4907,7 +4933,21 @@ export default function ChatView(props: ChatViewProps) {
         ) : null}
       </div>
 
-      {rightPanelPresent && activeThreadRef && !embedded ? (
+      {specKitStudioActive && activeThreadRef ? (
+        <SpecKitStudioHost
+          key={activeThreadKey}
+          containerElement={workspaceLayoutElement}
+          chatDockOpen={specKitChatDockOpen}
+          environmentId={activeThread.environmentId}
+          threadRef={activeThreadRef}
+          projectName={activeProject?.title ?? null}
+          workspaceRoot={activeWorkspaceRoot}
+          workspace={threadWorkspace}
+          composerDraftTarget={composerDraftTarget}
+        />
+      ) : null}
+
+      {!specKitStudioActive && rightPanelPresent && activeThreadRef && !embedded ? (
         <ChatRightPanel
           ref={rightPanelTabsRef}
           threadRef={activeThreadRef}
@@ -4972,6 +5012,7 @@ export default function ChatView(props: ChatViewProps) {
           onAddPullRequests={addPullRequestsSurfaceStable}
           onAddDevice={addDeviceSurfaceStable}
           onAddSubagents={isServerThread ? addSubagentsSurfaceStable : undefined}
+          onAddSpecKit={addSpecKitSurfaceStable}
           onAddSideChat={sideChatsOffered ? openSideChatStable : undefined}
           browserAvailable={canOperatePreview && browserAvailable}
           terminalAvailable={activeProject !== null && canOperateTerminal}
@@ -4982,6 +5023,7 @@ export default function ChatView(props: ChatViewProps) {
           deviceAvailable={activeThreadRef !== null}
           subagentsAvailable={subagentsSurfaceAvailable}
           subagentsStatus={subagentsTabStatus}
+          specKitAvailable={activeProject !== null}
           sideChatAvailable={sideChat.available}
           sideChatDisabledReason={sideChatDisabledReason}
         >

@@ -541,6 +541,13 @@ import {
 } from "./sourceControl.ts";
 import { VcsError } from "./vcs.ts";
 import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
+import {
+  SpecKitCliError,
+  SpecKitRunInput,
+  SpecKitRunResult,
+  SpecKitStatusInput,
+  SpecKitStatusResult,
+} from "./speckit.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -554,6 +561,8 @@ export const WS_METHODS = {
   projectsCreateNew: "projects.createNew",
   projectsCreateFromThread: "projects.createFromThread",
   threadsMoveWorkspace: "threads.moveWorkspace",
+  specKitStatus: "speckit.status",
+  specKitRun: "speckit.run",
 
   shellOpenInEditor: "shell.openInEditor",
 
@@ -1909,6 +1918,18 @@ const WsThreadsMoveWorkspaceRpc = Rpc.make(WS_METHODS.threadsMoveWorkspace, {
   error: Schema.Union([OrchestrationDispatchCommandError, EnvironmentAuthorizationError]),
 });
 
+const WsSpecKitStatusRpc = Rpc.make(WS_METHODS.specKitStatus, {
+  payload: SpecKitStatusInput,
+  success: SpecKitStatusResult,
+  error: Schema.Union([SpecKitCliError, EnvironmentAuthorizationError]),
+});
+
+const WsSpecKitRunRpc = Rpc.make(WS_METHODS.specKitRun, {
+  payload: SpecKitRunInput,
+  success: SpecKitRunResult,
+  error: Schema.Union([SpecKitCliError, EnvironmentAuthorizationError]),
+});
+
 const WsShellOpenInEditorRpc = Rpc.make(WS_METHODS.shellOpenInEditor, {
   payload: LaunchEditorInput,
   error: Schema.Union([ExternalLauncherError, EnvironmentAuthorizationError]),
@@ -2973,6 +2994,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsProjectsCreateNewRpc,
   WsProjectsCreateFromThreadRpc,
   WsThreadsMoveWorkspaceRpc,
+  WsSpecKitStatusRpc,
+  WsSpecKitRunRpc,
   WsProjectsWriteFileRpc,
   WsProjectsMutateRpc,
   WsShellOpenInEditorRpc,

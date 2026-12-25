@@ -1,0 +1,123 @@
+name: Build macOS DMG
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: macOS architecture to build
+        type: choice
+        default: arm64
+        options:
+          - arm64
+          - x64
+          - universal
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-macos-dmg-${{ github.event.pull_request.number || github.ref_name }}
+  cancel-in-progress: >-
+    ${{ github.event_name == 'workflow_dispatch' ||
+        github.event.label.name == 'build:dmg' ||
+        github.event.label.name == 'build:dmg:x64' }}
+
+jobs:
+  build-dmg:
+    name: Build unsigned macOS DMG
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.label.name == 'build:dmg' ||
+      github.event.label.name == 'build:dmg:x64'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Resolve build configuration
+        id: config
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            arch="${{ inputs.arch }}"
+            ref="${{ github.sha }}"
+          elif [[ "${{ github.event.label.name }}" == "build:dmg:x64" ]]; then
+            arch="x64"
+            ref="${{ github.event.pull_request.head.sha }}"
+          else
+            arch="arm64"
+            ref="${{ github.event.pull_request.head.sha }}"
+          fi
+
+          case "$arch" in
+            arm64) rust_targets="aarch64-apple-darwin" ;;
+            x64) rust_targets="x86_64-apple-darwin" ;;
+            universal) rust_targets="aarch64-apple-darwin,x86_64-apple-darwin" ;;
+            *) echo "Unsupported arch: $arch" >&2; exit 1 ;;
+          esac
+
+          echo "arch=$arch" >> "$GITHUB_OUTPUT"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "rust_targets=$rust_targets" >> "$GITHUB_OUTPUT"
+
+      # Skip .repos/ because vendored gitlinks fail standard actions/checkout cleanup.
+      - name: Checkout
+        shell: bash
+        env:
+          CHECKOUT_REF: ${{ steps.config.outputs.ref }}
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$CHECKOUT_REF"
+          git sparse-checkout set --no-cone '/*' '!/.repos/'
+          git -c checkout.workers=0 checkout --detach FETCH_HEAD
+
+      - name: Setup dependencies
+        uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --filter=t3... --filter=@t3tools/web... --filter=@t3tools/desktop... --filter=@t3tools/scripts...
+          save-pnpm-store: false
+
+      - name: Ensure Rosetta for macOS x64 builds
+        if: steps.config.outputs.arch == 'x64' || steps.config.outputs.arch == 'universal'
+        shell: bash
+        run: |
+          if [[ "$(uname -m)" == "arm64" ]] && ! /usr/bin/arch -x86_64 /usr/bin/true; then
+            sudo /usr/sbin/softwareupdate --install-rosetta --agree-to-license
+          fi
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+          targets: ${{ steps.config.outputs.rust_targets }}
+
+      - name: Prepare public configuration
+        shell: bash
+        run: |
+          if [[ -f .env.example && ! -f .env ]]; then
+            cp .env.example .env
+          fi
+
+      - name: Build unsigned macOS DMG
+        shell: bash
+        env:
+          T3CODE_TELEMETRY_CHANNEL: dev
+        run: |
+          vp run dist:desktop:artifact \
+            --platform mac \
+            --target dmg \
+            --arch "${{ steps.config.outputs.arch }}" \
+            --verbose
+
+      - name: Upload macOS DMG artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: speckit-code-macos-${{ steps.config.outputs.arch }}-dmg
+          path: release/*.dmg
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

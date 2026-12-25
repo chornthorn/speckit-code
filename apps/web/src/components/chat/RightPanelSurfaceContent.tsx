@@ -49,6 +49,7 @@ const DevicePanel = lazyPanel(async () => ({
   default: (await import("../device/DevicePanel")).DevicePanel,
 }));
 const FilePreviewPanel = lazyPanel(() => import("../files/FilePreviewPanel"));
+const SpecKitPipelinePanel = lazyPanel(() => import("../speckit/SpecKitPipelinePanel"));
 const PullRequestDetailPanel = lazy(() => trackRequiredChunkLoad(loadPullRequestDetailPanel));
 
 type RightPanelTerminalProps = Omit<
@@ -409,6 +410,21 @@ function SelectedSurface(props: RightPanelSurfaceContentProps) {
       );
     case "subagents":
       return <ThreadSubagentsPanel key={scopedThreadKey(threadRef)} threadRef={threadRef} />;
+    case "speckit":
+      return (
+        <Suspense fallback={null}>
+          <SpecKitPipelinePanel
+            key={scopedThreadKey(threadRef)}
+            environmentId={props.environmentId}
+            threadRef={threadRef}
+            projectName={props.files.projectName}
+            workspaceRoot={props.files.workspaceRoot}
+            workspaceRevision={props.workspaceRevision}
+            composerDraftTarget={props.composerDraftTarget}
+            onOpenFile={props.files.onOpenFile}
+          />
+        </Suspense>
+      );
     case "thread":
       // Not lazy: revealing a suspended tiptap editor tears down its view and crashes the composer.
       return (
